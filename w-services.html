@@ -1,0 +1,313 @@
+<div class="cx-center" dir="rtl">
+  <header class="cx-header">
+    <div>
+      <b>CYBERX1 <span>SECURITY CENTER</span></b>
+      <small>SMART SERVICE & RISK ASSESSMENT</small>
+    </div>
+    <i>● ONLINE</i>
+  </header>
+
+  <div class="cx-progress">
+    <div id="cx-progress-bar"></div>
+  </div>
+
+  <div class="cx-step" id="cx-step">STEP 01 / 04</div>
+
+  <section id="cx-question">
+    <h3>ما نوع المساعدة التي تحتاجها؟</h3>
+    <p>حدد المشكلة لنساعدك في الوصول إلى الخدمة المناسبة.</p>
+    <div class="cx-options" id="cx-options"></div>
+    <button class="cx-next" id="cx-next">متابعة ←</button>
+  </section>
+
+  <section id="cx-result" hidden>
+    <div class="cx-result-head">
+      <span>ASSESSMENT COMPLETE</span>
+      <b>✓</b>
+    </div>
+    <h3 id="cx-service"></h3>
+    <p id="cx-description"></p>
+
+    <div class="cx-risk">
+      <small>PRELIMINARY RISK LEVEL</small>
+      <strong id="cx-risk-level"></strong>
+      <p id="cx-risk-detail"></p>
+    </div>
+
+    <div class="cx-recommend">
+      <b>RECOMMENDED ACTIONS</b>
+      <ul id="cx-actions"></ul>
+    </div>
+
+    <div class="cx-result-buttons">
+      <a id="cx-contact" href="https://wa.me/" target="_blank" rel="noopener">
+        اطلب الخدمة
+      </a>
+      <button id="cx-restart">تقييم جديد</button>
+    </div>
+    <small class="cx-disclaimer">
+      التقييم إرشادي مبدئي ولا يُعد فحصًا تقنيًا فعليًا.
+    </small>
+  </section>
+
+  <footer>CYBERX1 INTELLIGENCE & SECURITY SOLUTIONS</footer>
+</div>
+
+<style>
+.cx-center{
+ --red:#ed303a;--bg:#090b10;--panel:#11151d;
+ width:100%;max-width:100%;box-sizing:border-box;
+ padding:12px;background:var(--bg);color:#fff;
+ border:1px solid #303641;border-radius:12px;
+ font-family:Arial,sans-serif;
+}
+.cx-center *{box-sizing:border-box}
+.cx-header{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:6px;margin-bottom:13px
+}
+.cx-header b{font-size:13.5px;letter-spacing:.3px}
+.cx-header b span{color:var(--red)}
+.cx-header small{
+ display:block;color:#b4bdca;font-size:12px;margin-top:4px
+}
+.cx-header i{font-size:12px;color:#62db98;font-style:normal}
+.cx-progress{
+ height:3px;background:#252b35;border-radius:5px;overflow:hidden
+}
+#cx-progress-bar{
+ height:100%;width:25%;background:var(--red);
+ transition:width .25s
+}
+.cx-step{
+ color:var(--red);font-size:12px;font-weight:bold;
+ margin:12px 0 8px
+}
+.cx-center h3{font-size:14px;margin:0 0 6px;line-height:1.6}
+.cx-center section>p{
+ color:#b4bdca;font-size:13px;line-height:1.8;margin:0 0 12px
+}
+.cx-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cx-choice{
+ display:flex;align-items:center;gap:7px;
+ min-height:43px;padding:8px;
+ background:var(--panel);border:1px solid #303641;
+ border-radius:7px;color:#d8dee8;font-size:12.5px;
+ cursor:pointer;text-align:right;
+}
+.cx-choice.active{
+ border-color:var(--red);background:#25171c;color:#fff
+}
+.cx-choice .cx-symbol{
+ width:24px;height:24px;display:grid;place-items:center;
+ background:#252a35;border-radius:5px;color:#ff626a;
+ font-size:13.5px;flex-shrink:0
+}
+.cx-next{
+ width:100%;margin-top:12px;padding:10px;
+ background:var(--red);color:white;border:0;
+ border-radius:6px;font-size:13px;font-weight:bold;
+ cursor:pointer
+}
+.cx-next:disabled{opacity:.4;cursor:not-allowed}
+.cx-result-head{
+ display:flex;justify-content:space-between;align-items:center;
+ color:#62db98;font-size:12.5px;font-weight:bold;margin-bottom:12px
+}
+.cx-result-head b{
+ width:25px;height:25px;border-radius:50%;
+ display:grid;place-items:center;background:#163626
+}
+#cx-service{font-size:16px;color:#fff}
+.cx-risk,.cx-recommend{
+ padding:10px;margin-top:10px;
+ border:1px solid #303641;background:#11151d;border-radius:7px
+}
+.cx-risk small,.cx-recommend>b{
+ display:block;color:#b4bdca;font-size:12px
+}
+.cx-risk strong{
+ display:block;font-size:15px;color:#ffb45e;margin-top:6px
+}
+.cx-risk p{margin:5px 0 0!important}
+.cx-recommend ul{
+ padding-right:17px;margin:8px 0 0;
+ color:#c3ccd8;font-size:12.5px;line-height:2
+}
+.cx-result-buttons{display:flex;gap:7px;margin-top:12px}
+.cx-result-buttons a,.cx-result-buttons button{
+ flex:1;text-align:center;padding:10px 5px;
+ border-radius:6px;font-size:12.5px;text-decoration:none;
+ cursor:pointer
+}
+.cx-result-buttons a{background:var(--red);color:white}
+.cx-result-buttons button{
+ background:#202631;color:white;border:1px solid #3a4350
+}
+.cx-disclaimer{
+ display:block;text-align:center;color:#b4bdca;
+ font-size:12px;margin-top:11px
+}
+.cx-center footer{
+ border-top:1px solid #252b35;margin-top:12px;
+ padding-top:9px;text-align:center;
+ color:#b4bdca;font-size:12px;letter-spacing:.5px
+}
+@media(max-width:350px){
+ .cx-center{padding:9px}
+ .cx-options{gap:5px}
+ .cx-choice{font-size:12px;padding:6px}
+}
+</style>
+
+<script>
+(function(){
+const root=document.querySelector(".cx-center");
+if(!root||root.dataset.ready)return;
+root.dataset.ready="1";
+
+const questions=[
+ {
+  title:"ما نوع المساعدة التي تحتاجها؟",
+  desc:"حدد المشكلة لنساعدك في الوصول إلى الخدمة المناسبة.",
+  options:[
+   ["account","◈","حسابات وانتحال شخصية"],
+   ["website","⌘","فحص أمني لموقع"],
+   ["osint","◎","OSINT وجمع معلومات"],
+   ["forensics","⌕","تحقيق جنائي رقمي"],
+   ["consult","✧","استشارات أمنية"],
+   ["training","▣","تدريب المؤسسات"]
+  ]
+ },
+ {
+  title:"ما مدى تأثير المشكلة؟",
+  desc:"اختر الوصف الأقرب إلى وضعك الحالي.",
+  options:[
+   ["low","○","استفسار أو وقاية"],
+   ["medium","◉","مشكلة متكررة"],
+   ["high","●","حادث أمني نشط"]
+  ]
+ },
+ {
+  title:"ما نوع الجهة المستفيدة؟",
+  desc:"يساعدنا ذلك على تحديد طبيعة الخدمة.",
+  options:[
+   ["personal","◈","فرد"],
+   ["business","▣","شركة أو مؤسسة"],
+   ["developer","⌘","مطور أو فريق تقني"]
+  ]
+ },
+ {
+  title:"هل لديك تصريح لتنفيذ الفحص؟",
+  desc:"يجب أن تكون الاختبارات على أنظمة تملكها أو لديك تصريح بفحصها.",
+  options:[
+   ["yes","✓","نعم، لدي تصريح"],
+   ["no","!","لا يوجد تصريح"],
+   ["na","—","لا ينطبق على طلبي"]
+  ]
+ }
+];
+
+const results={
+ account:{
+  service:"خدمات أمن وحماية الحسابات",
+  desc:"مراجعة المشكلة وتحديد مسار المساعدة المناسب للحسابات والانتحال.",
+  actions:["تأمين الحساب والبريد المرتبط به","تجهيز روابط الحسابات والأدلة","تحديد نوع الانتحال أو المشكلة"],
+  risk:"تختلف حسب الحالة"
+ },
+ website:{
+  service:"اختبار الاختراق وأمن المواقع",
+  desc:"تقييم أمني للموقع وتحديد نطاق الاختبار المناسب.",
+  actions:["تحديد النطاق والأصول المصرح بها","مراجعة نقاط التعرض المحتملة","توثيق النتائج والتوصيات"],
+  risk:"يحدد بعد الفحص"
+ },
+ osint:{
+  service:"خدمات OSINT والتحليل المعلوماتي",
+  desc:"جمع وتحليل المعلومات المتاحة علنًا وفق نطاق قانوني واضح.",
+  actions:["تحديد هدف البحث","تحديد المصادر المتاحة","التحقق من النتائج وتوثيقها"],
+  risk:"حسب طبيعة الطلب"
+ },
+ forensics:{
+  service:"التحقيق الجنائي الرقمي",
+  desc:"تحليل الأدلة الرقمية وتوثيقها وفق إجراءات تحفظ سلامتها.",
+  actions:["حفظ الأدلة دون تعديلها","توثيق مصدر كل دليل","تحديد نطاق التحليل المطلوب"],
+  risk:"حسب الأدلة والحالة"
+ },
+ consult:{
+  service:"الاستشارات الأمنية",
+  desc:"تحديد احتياجاتك ووضع توصيات مناسبة لبيئتك التقنية.",
+  actions:["تحديد الأصول والأنظمة المهمة","مراجعة الاحتياجات الأمنية","إعداد خطة تحسين"],
+  risk:"يحدد بعد المراجعة"
+ },
+ training:{
+  service:"التدريب الأمني للمؤسسات",
+  desc:"تصميم مسار تدريبي يتناسب مع مستوى الفريق واحتياجات المؤسسة.",
+  actions:["تحديد مستوى المتدربين","اختيار التخصص المناسب","تحديد أهداف التدريب"],
+  risk:"تقييم احتياجات التدريب"
+ }
+};
+
+const $=id=>root.querySelector("#"+id);
+let step=0,answers={};
+
+function render(){
+ const q=questions[step];
+ $("cx-step").textContent=
+ "STEP "+String(step+1).padStart(2,"0")+" / 04";
+ $("cx-progress-bar").style.width=((step+1)*25)+"%";
+ $("cx-question").querySelector("h3").textContent=q.title;
+ $("cx-question").querySelector("p").textContent=q.desc;
+ $("cx-options").innerHTML=q.options.map(o=>
+  `<button type="button" class="cx-choice" data-value="${o[0]}">
+   <span class="cx-symbol">${o[1]}</span>${o[2]}</button>`
+ ).join("");
+ $("cx-options").querySelectorAll("button").forEach(btn=>{
+  btn.onclick=()=>{
+   answers[step]=btn.dataset.value;
+   $("cx-options").querySelectorAll("button")
+    .forEach(b=>b.classList.toggle("active",b===btn));
+   $("cx-next").disabled=false;
+  };
+ });
+ $("cx-next").disabled=!answers[step];
+ $("cx-next").textContent=step===3?"عرض التقييم ←":"متابعة ←";
+}
+
+function finish(){
+ const r=results[answers[0]];
+ $("cx-question").hidden=true;
+ $("cx-result").hidden=false;
+ $("cx-step").textContent="ASSESSMENT RESULT";
+ $("cx-progress-bar").style.width="100%";
+ $("cx-service").textContent=r.service;
+ $("cx-description").textContent=r.desc;
+ const risk=answers[1]==="high"?"مرتفع — أولوية للمراجعة":
+ answers[1]==="medium"?"متوسط — يحتاج إلى مراجعة":
+ "غير محدد — تقييم أولي";
+ $("cx-risk-level").textContent=risk;
+ $("cx-risk-detail").textContent=
+ answers[1]==="high"
+ ?"إذا كان هناك اختراق نشط، احفظ الأدلة واطلب دعمًا متخصصًا."
+ :"هذا تقدير مبني على إجاباتك وليس نتيجة فحص تقني.";
+ let actions=[...r.actions];
+ if(answers[0]==="website"&&answers[3]==="no")
+  actions.unshift("لا تبدأ أي فحص دون تصريح واضح من مالك النظام.");
+ if(answers[2]==="business")
+  actions.push("تحديد الشخص المسؤول عن التنسيق داخل المؤسسة.");
+ $("cx-actions").innerHTML=actions.map(a=>`<li>${a}</li>`).join("");
+}
+
+$("cx-next").onclick=()=>{
+ if(!answers[step])return;
+ if(step<3){step++;render()}
+ else finish();
+};
+$("cx-restart").onclick=()=>{
+ step=0;answers={};
+ $("cx-result").hidden=true;
+ $("cx-question").hidden=false;
+ render();
+};
+render();
+})();
+</script>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>CYBERX1 Skill Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b10;color:#fff;
+ font-family:Arial,Tahoma,sans-serif;
+}
+.quiz{
+ width:100%;max-width:700px;margin:auto;
+ background:#11151d;border:1px solid #303641;
+ border-radius:15px;padding:15px;
+}
+.head{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;margin-bottom:12px;
+}
+.brand{
+ font-size:15px;font-weight:900;direction:ltr;
+}
+.brand span{color:#ed303a}
+.level{
+ font-size:12.5px;color:#ff6068;
+ background:#32151a;padding:6px 9px;
+ border-radius:20px;
+}
+.meta{
+ display:flex;justify-content:space-between;
+ font-size:13px;color:#b4bdca;margin:12px 0 7px;
+}
+.progress{
+ height:5px;background:#292f3a;
+ border-radius:10px;overflow:hidden;
+}
+.bar{
+ height:100%;width:0;background:#ed303a;
+ transition:width .3s;
+}
+.category{
+ color:#ff555e;font-size:12.5px;
+ letter-spacing:1px;margin-top:17px;
+}
+.question{
+ font-size:16px;line-height:1.8;
+ font-weight:bold;margin:9px 0 13px;
+}
+.options{display:grid;gap:8px}
+.option{
+ display:flex;align-items:center;gap:10px;
+ width:100%;text-align:right;
+ background:#191e28;color:#e8eaf0;
+ border:1px solid #343b47;border-radius:9px;
+ padding:11px;font-size:13px;cursor:pointer;
+ transition:.15s;
+}
+.option:hover{border-color:#ed303a}
+.option .letter{
+ width:24px;height:24px;flex-shrink:0;
+ border-radius:6px;background:#292f3a;
+ display:grid;place-items:center;
+ color:#ff5962;font:12px monospace;
+}
+.option.correct{
+ border-color:#40cb84;background:#10271d;
+}
+.option.wrong{
+ border-color:#ed424b;background:#321519;
+}
+.option:disabled{cursor:default}
+.feedback{
+ display:none;margin-top:10px;padding:10px;
+ background:#0b1017;border:1px solid #343b47;
+ border-radius:9px;font-size:13.5px;line-height:1.8;
+}
+.feedback.show{display:block}
+.actions{
+ display:flex;justify-content:space-between;
+ gap:9px;margin-top:13px;
+}
+.btn{
+ background:#d91e27;color:#fff;
+ border:0;border-radius:8px;padding:11px 17px;
+ font-weight:bold;font-size:13.5px;cursor:pointer;
+}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.secondary{background:#272d38}
+.result{text-align:center;padding:12px 5px;display:none}
+.result-score{
+ font-size:40px;font-weight:900;color:#f04b54;
+ direction:ltr;
+}
+.result h3{font-size:18px}
+.result p{color:#a6afbd;font-size:13.5px;line-height:1.8}
+.result-stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:7px;margin:15px 0;
+}
+.stat{
+ background:#1a202b;padding:10px 5px;
+ border-radius:9px;
+}
+.stat strong{display:block;font-size:17px;color:#fff}
+.stat small{font-size:12.5px;color:#b4bdca}
+@media(max-width:450px){
+ .quiz{padding:12px;border-radius:12px}
+ .question{font-size:14px}
+ .option{font-size:13.5px;padding:10px}
+ .btn{padding:11px 13px}
+}
+</style>
+</head>
+<body>
+
+<div class="quiz">
+
+ <div class="head">
+  <div class="brand">CYBER<span>X1</span> CHALLENGE</div>
+  <div class="level" id="level">LEVEL: MIXED</div>
+ </div>
+
+ <div id="game">
+
+  <div class="meta">
+   <span id="counter">QUESTION 1 / 10</span>
+   <span id="points">SCORE: 0</span>
+  </div>
+
+  <div class="progress">
+   <div class="bar" id="bar"></div>
+  </div>
+
+  <div class="category" id="category">NETWORK SECURITY</div>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="actions">
+   <button class="btn secondary" id="restart">إعادة الاختبار</button>
+   <button class="btn" id="next" disabled>التالي ←</button>
+  </div>
+
+ </div>
+
+ <div class="result" id="result">
+  <div class="result-score" id="score">0%</div>
+  <h3 id="rank">نتيجة الاختبار</h3>
+  <p id="message"></p>
+
+  <div class="result-stats">
+   <div class="stat"><strong id="correct">0</strong><small>إجابات صحيحة</small></div>
+   <div class="stat"><strong id="incorrect">0</strong><small>إجابات خاطئة</small></div>
+   <div class="stat"><strong>10</strong><small>عدد الأسئلة</small></div>
+  </div>
+
+  <button class="btn" id="again">اختبار جديد</button>
+ </div>
+
+</div>
+
+<script>
+const bank=[
+
+{
+c:"NETWORK SECURITY",l:"BEGINNER",
+q:"ما الوظيفة الأساسية لبروتوكول DNS؟",
+a:["تحويل أسماء النطاقات إلى عناوين IP","تشفير الملفات","إدارة كلمات المرور","فحص الفيروسات"],
+k:0,e:"DNS يساعد في ترجمة أسماء النطاقات إلى عناوين IP."
+},
+{
+c:"NETWORK SECURITY",l:"BEGINNER",
+q:"أي بروتوكول يُستخدم لتصفح المواقع بشكل مشفر؟",
+a:["HTTP","HTTPS","FTP","Telnet"],
+k:1,e:"HTTPS يستخدم TLS لحماية الاتصال بين المتصفح والخادم."
+},
+{
+c:"NETWORK SECURITY",l:"INTERMEDIATE",
+q:"ما وظيفة TCP Three-Way Handshake؟",
+a:["تشفير البيانات","إنشاء اتصال TCP","حذف الحزم","تغيير عنوان IP"],
+k:1,e:"تتم عملية إنشاء الاتصال باستخدام SYN ثم SYN-ACK ثم ACK."
+},
+{
+c:"NETWORK SECURITY",l:"BEGINNER",
+q:"ما معنى عنوان IP؟",
+a:["معرف جهاز على شبكة IP","كلمة مرور الجهاز","نوع من التشفير","اسم المتصفح"],
+k:0,e:"عنوان IP يُستخدم لتحديد واجهة الجهاز على شبكة IP."
+},
+{
+c:"NETWORK SECURITY",l:"INTERMEDIATE",
+q:"أي أداة مشهورة لتحليل حزم الشبكة؟",
+a:["Wireshark","Photoshop","Word","Figma"],
+k:0,e:"Wireshark أداة لتحليل حركة مرور الشبكة والحزم."
+},
+{
+c:"NETWORK SECURITY",l:"ADVANCED",
+q:"ما وظيفة ARP في شبكات IPv4 المحلية؟",
+a:["ربط عنوان IPv4 بعنوان MAC","تشفير DNS","توزيع عناوين IP تلقائيًا","إدارة شهادات TLS"],
+k:0,e:"ARP يحدد عنوان MAC المرتبط بعنوان IPv4 على الشبكة المحلية."
+},
+{
+c:"LINUX",l:"BEGINNER",
+q:"ما الأمر المستخدم لعرض الملفات داخل مجلد في Linux؟",
+a:["ls","pwd","whoami","clear"],
+k:0,e:"ls يعرض محتويات المجلد."
+},
+{
+c:"LINUX",l:"BEGINNER",
+q:"ما وظيفة الأمر pwd؟",
+a:["حذف ملف","عرض المسار الحالي","تغيير كلمة المرور","إيقاف النظام"],
+k:1,e:"pwd يعرض مسار مجلد العمل الحالي."
+},
+{
+c:"LINUX",l:"INTERMEDIATE",
+q:"ما وظيفة chmod؟",
+a:["تعديل صلاحيات الملفات","تغيير عنوان IP","عرض العمليات","إدارة الشبكة"],
+k:0,e:"chmod يُستخدم لتغيير أذونات الملفات والمجلدات."
+},
+{
+c:"LINUX",l:"INTERMEDIATE",
+q:"ما الأمر المستخدم للبحث عن نص داخل الملفات؟",
+a:["grep","mkdir","touch","reboot"],
+k:0,e:"grep يبحث عن أنماط نصية داخل الملفات أو المدخلات."
+},
+{
+c:"LINUX",l:"ADVANCED",
+q:"ماذا يعني الرمز 755 في صلاحيات Linux؟",
+a:["المالك RWX والمجموعة والآخرون RX","الجميع RWX","المالك RX فقط","الجميع قراءة فقط"],
+k:0,e:"755 تعني 7 للمالك (rwx) و5 للمجموعة والآخرين (r-x)."
+},
+{
+c:"OSINT",l:"BEGINNER",
+q:"ماذا يعني اختصار OSINT؟",
+a:["Open Source Intelligence","Online Security Internet","Operating System Integration","Open System Inspection"],
+k:0,e:"OSINT هو استخبارات المصادر المفتوحة."
+},
+{
+c:"OSINT",l:"INTERMEDIATE",
+q:"ما المقصود بـ Metadata؟",
+a:["بيانات تصف بيانات أخرى","برنامج مكافحة فيروسات","عنوان IP فقط","بروتوكول اتصال"],
+k:0,e:"Metadata تتضمن معلومات وصفية مثل تاريخ الإنشاء والمؤلف وخصائص الملف."
+},
+{
+c:"OSINT",l:"INTERMEDIATE",
+q:"أي مصدر قد يساعد في معرفة بيانات تسجيل النطاق؟",
+a:["WHOIS","DHCP","SSH","SMTP"],
+k:0,e:"WHOIS يوفر بيانات تسجيل النطاق حسب ما تسمح به سياسات التسجيل والخصوصية."
+},
+{
+c:"OSINT",l:"ADVANCED",
+q:"ما أهم خطوة قبل اعتماد معلومة من مصدر مفتوح؟",
+a:["التحقق من المصدر ومقارنتها بمصادر أخرى","نشرها فورًا","اعتبارها صحيحة دائمًا","حذف المصدر"],
+k:0,e:"التحقق المتقاطع يقلل الأخطاء والمعلومات المضللة."
+},
+{
+c:"WEB SECURITY",l:"BEGINNER",
+q:"ماذا تعني ثغرة XSS؟",
+a:["Cross-Site Scripting","Cross Server Security","External System Scan","XML Secure Service"],
+k:0,e:"XSS تسمح بحقن سكربتات ضارة في صفحات يراها المستخدمون."
+},
+{
+c:"WEB SECURITY",l:"INTERMEDIATE",
+q:"ما الهدف من SQL Injection؟",
+a:["التلاعب باستعلامات قاعدة البيانات","تسريع الموقع","تشفير الصور","إدارة DNS"],
+k:0,e:"تحدث عند إدخال بيانات غير آمنة في استعلامات SQL."
+},
+{
+c:"WEB SECURITY",l:"INTERMEDIATE",
+q:"ما وظيفة CSRF Token؟",
+a:["تقليل مخاطر الطلبات المزورة","تسريع تحميل الصفحة","تغيير IP","تشفير القرص"],
+k:0,e:"الرمز يساعد على التحقق من أن الطلب صادر من سياق موثوق."
+},
+{
+c:"WEB SECURITY",l:"ADVANCED",
+q:"ما أفضل ممارسة لمنع SQL Injection؟",
+a:["Parameterized Queries","إخفاء اسم قاعدة البيانات فقط","تغيير المنفذ","تعطيل HTTPS"],
+k:0,e:"الاستعلامات المجهزة تفصل بين البيانات وبنية الاستعلام."
+},
+{
+c:"WEB SECURITY",l:"ADVANCED",
+q:"ما الغرض من Content Security Policy؟",
+a:["تقليل مخاطر تحميل وتنفيذ محتوى غير موثوق","إدارة كلمات المرور","توزيع عناوين IP","حذف ملفات Cookies"],
+k:0,e:"CSP تساعد في تقييد مصادر المحتوى المسموح بها."
+},
+{
+c:"ETHICAL HACKING",l:"BEGINNER",
+q:"ما أول خطوة في اختبار اختراق مصرح به؟",
+a:["تحديد النطاق والحصول على تصريح","بدء الهجوم","حذف السجلات","تغيير كلمات المرور"],
+k:0,e:"التصريح وتحديد النطاق شرط أساسي للاختبار القانوني."
+},
+{
+c:"ETHICAL HACKING",l:"INTERMEDIATE",
+q:"ما المقصود بـ Reconnaissance؟",
+a:["جمع معلومات عن الهدف ضمن النطاق المصرح","تشفير الملفات","إصلاح النظام","حذف قواعد البيانات"],
+k:0,e:"هي مرحلة الاستطلاع وجمع المعلومات."
+},
+{
+c:"ETHICAL HACKING",l:"INTERMEDIATE",
+q:"ما فائدة Nmap؟",
+a:["اكتشاف الأجهزة والخدمات والمنافذ","تحرير الصور","إدارة البريد","تصميم المواقع"],
+k:0,e:"Nmap أداة لاستكشاف الشبكات وفحص المنافذ."
+},
+{
+c:"ETHICAL HACKING",l:"ADVANCED",
+q:"ماذا يعني مبدأ Least Privilege؟",
+a:["منح أقل صلاحيات لازمة","منح الجميع صلاحيات المدير","تعطيل الحسابات","منع التحديثات"],
+k:0,e:"كل مستخدم أو عملية تحصل فقط على الصلاحيات اللازمة لأداء مهمتها."
+},
+{
+c:"DIGITAL FORENSICS",l:"BEGINNER",
+q:"ما المقصود بـ Digital Evidence؟",
+a:["معلومات رقمية يمكن استخدامها كدليل","كلمة مرور فقط","برنامج تصميم","عنوان موقع"],
+k:0,e:"الدليل الرقمي قد يكون ملفًا أو سجلًا أو بيانات جهاز."
+},
+{
+c:"DIGITAL FORENSICS",l:"INTERMEDIATE",
+q:"ما الغرض من Chain of Custody؟",
+a:["توثيق التعامل مع الأدلة وحيازتها","تسريع الإنترنت","إدارة الشبكات","تشفير البريد"],
+k:0,e:"تحافظ على توثيق من تعامل مع الدليل ومتى وكيف."
+},
+{
+c:"DIGITAL FORENSICS",l:"INTERMEDIATE",
+q:"لماذا تُستخدم Hash Values في التحقيق الرقمي؟",
+a:["التحقق من سلامة البيانات","زيادة مساحة التخزين","تغيير نوع الملف","إخفاء الشبكة"],
+k:0,e:"قيم التجزئة تساعد على اكتشاف التغييرات في البيانات."
+},
+{
+c:"DIGITAL FORENSICS",l:"ADVANCED",
+q:"ما الإجراء الأفضل عند استلام وسيط تخزين كدليل؟",
+a:["توثيقه والحفاظ عليه وإنشاء نسخة جنائية عند الحاجة","تعديل ملفاته مباشرة","إعادة تهيئته","حذف الملفات المؤقتة"],
+k:0,e:"الحفاظ على الأصل والتوثيق وسلامة سلسلة الحيازة أمر أساسي."
+},
+{
+c:"CYBERSECURITY",l:"BEGINNER",
+q:"ما وظيفة Firewall؟",
+a:["التحكم في حركة مرور الشبكة وفق قواعد","إنشاء صور","إدارة المستندات","تسريع المعالج"],
+k:0,e:"الجدار الناري يطبق قواعد للتحكم في الاتصالات الداخلة والخارجة."
+},
+{
+c:"CYBERSECURITY",l:"ADVANCED",
+q:"ما المقصود بـ Zero-Day Vulnerability؟",
+a:["ثغرة لا يتوفر لها إصلاح معروف أو متاح بعد","ثغرة تم إصلاحها بالكامل","كلمة مرور منتهية","منفذ مغلق"],
+k:0,e:"يشير المصطلح إلى ثغرة لم يتوفر لها إصلاح عند اكتشافها أو استغلالها."
+}
+
+];
+
+const total=10;
+let questions=[];
+let index=0;
+let score=0;
+let answered=false;
+let wrong=0;
+let correct=0;
+
+const $=id=>document.getElementById(id);
+
+function shuffle(arr){
+ const a=[...arr];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function start(){
+ questions=shuffle(bank).slice(0,total);
+ index=0;score=0;correct=0;wrong=0;answered=false;
+ $("game").style.display="block";
+ $("result").style.display="none";
+ render();
+}
+
+function render(){
+ const q=questions[index];
+ answered=false;
+
+ $("counter").textContent=`QUESTION ${index+1} / ${total}`;
+ $("points").textContent=`SCORE: ${score}`;
+ $("bar").style.width=(index/total*100)+"%";
+ $("category").textContent=q.c+" / "+q.l;
+ $("level").textContent="LEVEL: "+q.l;
+
+ $("question").textContent=q.q;
+ $("options").innerHTML="";
+ $("feedback").classList.remove("show");
+ $("next").disabled=true;
+
+ const letters=["A","B","C","D"];
+
+ q.a.forEach((text,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.innerHTML=`<span class="letter">${letters[i]}</span><span></span>`;
+  b.querySelector("span:last-child").textContent=text;
+  b.onclick=()=>answer(i);
+  $("options").appendChild(b);
+ });
+}
+
+function answer(choice){
+ if(answered)return;
+ answered=true;
+
+ const q=questions[index];
+ const buttons=[...$("options").children];
+ const good=choice===q.k;
+
+ if(good){
+  score+=10;correct++;
+ }else{
+  wrong++;
+ }
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.k)b.classList.add("correct");
+  if(i===choice&&!good)b.classList.add("wrong");
+ });
+
+ $("feedback").innerHTML=
+ (good?"<b style='color:#55d992'>إجابة صحيحة ✓</b>":"<b style='color:#ff5962'>إجابة غير صحيحة ✕</b>")+
+ "<br>"+q.e;
+ $("feedback").classList.add("show");
+
+ $("points").textContent="SCORE: "+score;
+ $("next").disabled=false;
+ $("next").textContent=index===total-1?"عرض النتيجة":"التالي ←";
+}
+
+function finish(){
+ $("game").style.display="none";
+ $("result").style.display="block";
+
+ const percent=score/(total*10)*100;
+ $("score").textContent=percent+"%";
+ $("correct").textContent=correct;
+ $("incorrect").textContent=wrong;
+
+ let rank,message;
+ if(percent>=90){
+  rank="CYBER EXPERT";
+  message="مستوى ممتاز في الاختبار استمر في تطوير مهاراتك";
+ }else if(percent>=70){
+  rank="ADVANCED THINKER";
+  message="نتيجة قوية ويمكنك الانتقال إلى تحديات أصعب";
+ }else if(percent>=50){
+  rank="SKILL DEVELOPER";
+  message="لديك أساس جيد استمر في التعلم والتدريب";
+ }else{
+  rank="BEGINNER LEVEL";
+  message="ابدأ بالأساسيات ثم أعد التحدي مرة أخرى";
+ }
+ $("rank").textContent=rank;
+ $("message").textContent=message;
+}
+
+$("next").onclick=()=>{
+ if(!answered)return;
+ if(index<total-1){
+  index++;
+  render();
+ }else{
+  finish();
+ }
+};
+
+$("restart").onclick=start;
+$("again").onclick=start;
+
+start();
+</script>
+</body>
+</html>

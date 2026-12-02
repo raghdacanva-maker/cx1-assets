@@ -1,0 +1,273 @@
+<div class="cxi" dir="rtl">
+  <div class="cxi-head">
+    <b>CYBERX1 <span>INVESTIGATION</span></b>
+    <small>CASE SYSTEM</small>
+  </div>
+
+  <div class="cxi-case">
+    <div class="cxi-top">
+      <span id="cxi-id">CASE #001</span>
+      <span class="cxi-status">● ACTIVE CASE</span>
+    </div>
+    <h3 id="cxi-title">DIGITAL TRACE</h3>
+    <p id="cxi-story">
+      تم رصد محاولات دخول غير معتادة إلى حساب رقمي.
+      مهمتك تحليل الأدلة واختيار نقطة البداية الصحيحة.
+    </p>
+
+    <div class="cxi-divider"></div>
+    <div class="cxi-label">AVAILABLE EVIDENCE</div>
+    <div class="cxi-evidence" id="cxi-evidence"></div>
+
+    <div class="cxi-divider"></div>
+    <div class="cxi-label">YOUR INVESTIGATION DECISION</div>
+    <div id="cxi-options"></div>
+
+    <button class="cxi-analyze" id="cxi-submit">
+      ANALYZE EVIDENCE ←
+    </button>
+
+    <div id="cxi-result" class="cxi-result" hidden></div>
+
+    <div class="cxi-bottom">
+      <span id="cxi-progress">MISSION 01 / 03</span>
+      <button id="cxi-next" disabled>القضية التالية ←</button>
+    </div>
+  </div>
+
+  <div class="cxi-foot">
+    <span>CYBERX1 INTELLIGENCE UNIT</span>
+    <span>LEARN BY INVESTIGATING</span>
+  </div>
+</div>
+
+<style>
+.cxi{
+  width:100%;box-sizing:border-box;
+  padding:11px;background:#090b10;color:#fff;
+  border:1px solid #292e38;border-radius:11px;
+  font-family:Arial,sans-serif;
+}
+.cxi *{box-sizing:border-box}
+.cxi-head{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:10px;
+}
+.cxi-head b{font-size:13.5px;letter-spacing:.4px}
+.cxi-head b span{color:#ed303a}
+.cxi-head small{font-size:12px;color:#b4bdca}
+.cxi-case{
+  padding:12px;background:#11151d;
+  border:1px solid #303641;border-radius:8px;
+}
+.cxi-top{
+  display:flex;justify-content:space-between;
+  align-items:center;font-size:12px;
+}
+.cxi-top span:first-child{color:#ed454d;font-weight:bold}
+.cxi-status{color:#62db98}
+.cxi-case h3{
+  margin:12px 0 5px;font-size:17px;
+  letter-spacing:1px;color:#fff;
+}
+.cxi-case p{
+  margin:0;color:#aeb7c5;
+  font-size:13px;line-height:1.8;
+}
+.cxi-divider{
+  height:1px;background:#303641;margin:12px 0;
+}
+.cxi-label{
+  color:#ed454d;font-size:12px;
+  font-weight:bold;margin-bottom:8px;
+  letter-spacing:.3px;
+}
+.cxi-evidence{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+.cxi-evidence div{
+  background:#191f29;border:1px solid #343c49;
+  border-radius:5px;padding:8px;
+  font-size:12.5px;color:#cbd2dd;
+}
+.cxi-evidence span{
+  display:block;color:#ed454d;
+  font-size:12px;margin-bottom:4px;
+}
+.cxi-option{
+  display:flex;align-items:center;gap:8px;
+  padding:9px;margin-bottom:6px;
+  border:1px solid #343c49;border-radius:6px;
+  background:#171c25;color:#dce1e9;
+  font-size:13px;cursor:pointer;
+}
+.cxi-option input{accent-color:#ed303a}
+.cxi-option:has(input:checked){
+  border-color:#ed303a;background:#25171c;
+}
+.cxi-analyze{
+  width:100%;padding:10px;margin-top:7px;
+  background:#ed303a;color:#fff;border:0;
+  border-radius:6px;font-size:12.5px;
+  font-weight:bold;cursor:pointer;
+}
+.cxi-result{
+  margin-top:10px;padding:10px;
+  background:#1a222a;border:1px solid #38434b;
+  border-radius:6px;font-size:13px;line-height:1.8;
+}
+.cxi-result strong{display:block;margin-bottom:4px}
+.cxi-result.good{border-color:#32865c}
+.cxi-result.bad{border-color:#a45c39}
+.cxi-bottom{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:6px;margin-top:12px;
+}
+.cxi-bottom span{font-size:12px;color:#b4bdca}
+.cxi-bottom button{
+  background:#202631;color:#fff;
+  border:1px solid #3a4350;border-radius:5px;
+  padding:7px 10px;font-size:12.5px;cursor:pointer;
+}
+.cxi-bottom button:disabled{opacity:.35;cursor:not-allowed}
+.cxi-foot{
+  display:flex;justify-content:space-between;
+  margin-top:9px;color:#b4bdca;font-size:12px;
+}
+@media(max-width:360px){
+  .cxi{padding:8px}
+  .cxi-case{padding:9px}
+  .cxi-case h3{font-size:15px}
+}
+</style>
+
+<script>
+(function(){
+const root=document.querySelector(".cxi");
+if(!root || root.dataset.ready)return;
+root.dataset.ready="1";
+
+const cases=[
+{
+ id:"001",title:"DIGITAL TRACE",
+ story:"تم رصد محاولات دخول غير معتادة إلى حساب رقمي. مهمتك تحليل الأدلة واختيار نقطة البداية الصحيحة.",
+ evidence:[
+ ["LOG 01","محاولات دخول متكررة"],
+ ["LOG 02","عنوان IP غير معتاد"],
+ ["LOG 03","توقيتات تسجيل الدخول"],
+ ["LOG 04","سجل الجلسات"]
+ ],
+ options:[
+ ["ip","فحص عنوان IP ومقارنته بالسجلات"],
+ ["pass","تغيير لون واجهة الحساب"],
+ ["font","فحص نوع الخط"],
+ ["photo","تغيير صورة الحساب"]
+ ],
+ answer:"ip",
+ explanation:"تحليل عنوان IP وربطه بتوقيتات الدخول وسجلات الجلسات يساعد في بناء خط زمني للتحقيق. عنوان IP وحده لا يثبت هوية المستخدم.",
+ book:"Digital Forensics"
+},
+{
+ id:"002",title:"THE HIDDEN IDENTITY",
+ story:"أثناء تحقيق رقمي، ظهرت عدة حسابات مرتبطة باسم مستخدم واحد. مطلوب تحديد أفضل خطوة للتحقق من الارتباط.",
+ evidence:[
+ ["DATA 01","اسم مستخدم متكرر"],
+ ["DATA 02","صورة عامة"],
+ ["DATA 03","روابط منشورة"],
+ ["DATA 04","توقيتات النشاط"]
+ ],
+ options:[
+ ["links","مقارنة الروابط والبيانات المستقلة"],
+ ["guess","افتراض أن الحسابات لشخص واحد"],
+ ["copy","نسخ صورة الحساب فقط"],
+ ["ignore","تجاهل باقي المؤشرات"]
+ ],
+ answer:"links",
+ explanation:"مقارنة عدة مؤشرات مستقلة تزيد موثوقية الربط بين الحسابات. تشابه اسم المستخدم أو الصورة وحده ليس دليلًا قاطعًا.",
+ book:"OSINT Professional"
+},
+{
+ id:"003",title:"WEB BREACH SIGNAL",
+ story:"أظهر تطبيق ويب سلوكًا غير طبيعي بعد إرسال مدخلات معينة. حدد أول إجراء فني مناسب.",
+ evidence:[
+ ["WEB 01","طلب HTTP غير معتاد"],
+ ["WEB 02","استجابة خادم مختلفة"],
+ ["WEB 03","سجل أخطاء"],
+ ["WEB 04","مدخلات المستخدم"]
+ ],
+ options:[
+ ["logs","مراجعة السجلات وإعادة الاختبار ضمن نطاق مصرح"],
+ ["delete","حذف سجلات الخادم"],
+ ["guess","افتراض وجود اختراق مؤكد"],
+ ["stop","إهمال المؤشرات"]
+ ],
+ answer:"logs",
+ explanation:"مراجعة السجلات وإعادة الاختبار في بيئة مصرح بها تساعد على تحديد السبب دون إتلاف الأدلة.",
+ book:"Web Security"
+}
+];
+
+let current=0,solved={};
+const $=id=>root.querySelector("#"+id);
+
+function render(){
+ const c=cases[current];
+ $("cxi-id").textContent="CASE #"+c.id;
+ $("cxi-title").textContent=c.title;
+ $("cxi-story").textContent=c.story;
+ $("cxi-progress").textContent=
+ "MISSION "+String(current+1).padStart(2,"0")+" / "+cases.length;
+
+ $("cxi-evidence").innerHTML=c.evidence.map(e=>
+ `<div><span>${e[0]}</span>${e[1]}</div>`
+ ).join("");
+
+ $("cxi-options").innerHTML=c.options.map(o=>
+ `<label class="cxi-option">
+ <input type="radio" name="cxi-choice" value="${o[0]}">
+ ${o[1]}</label>`
+ ).join("");
+
+ $("cxi-result").hidden=true;
+ $("cxi-result").className="cxi-result";
+ $("cxi-submit").hidden=!!solved[current];
+ $("cxi-next").disabled=!solved[current]||current===cases.length-1;
+ if(solved[current])showResult(solved[current]);
+}
+
+function showResult(result){
+ const c=cases[current],box=$("cxi-result");
+ box.hidden=false;
+ box.className="cxi-result "+(result.correct?"good":"bad");
+ box.innerHTML=
+ `<strong>${result.correct?"✓ ANALYSIS SUCCESSFUL":"✕ ANALYSIS INCOMPLETE"}</strong>
+ ${c.explanation}
+ <br><br><strong>RELATED BOOK</strong>${c.book}`;
+}
+
+$("cxi-submit").addEventListener("click",()=>{
+ const selected=root.querySelector('input[name="cxi-choice"]:checked');
+ if(!selected){
+  alert("اختر دليلًا أولًا");
+  return;
+ }
+ const c=cases[current];
+ solved[current]={
+  correct:selected.value===c.answer
+ };
+ showResult(solved[current]);
+ $("cxi-submit").hidden=true;
+ $("cxi-next").disabled=current===cases.length-1;
+});
+
+$("cxi-next").addEventListener("click",()=>{
+ if(current<cases.length-1){
+  current++;
+  render();
+ }
+});
+
+render();
+})();
+</script>

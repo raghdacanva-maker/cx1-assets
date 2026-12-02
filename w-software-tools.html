@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>CYBERX1 Terminal</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08090c;color:white;
+ font-family:Arial,Tahoma,sans-serif;
+}
+.cx-terminal{
+ width:100%;
+ aspect-ratio:4.58/1;
+ min-height:260px;
+ background:#08090c;
+ border:3px solid #292e38;
+ border-radius:0 0 48px 48px;
+ padding:22px 4%;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-start;
+}
+.cx-output{
+ display:none;
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ direction:ltr;
+ text-align:left;
+ font:14px/1.9 monospace;
+ margin-bottom:12px;
+ overflow-wrap:anywhere;
+}
+.cx-output.show{display:block}
+.cx-line{white-space:pre-wrap}
+.cx-green{color:#62dc99}
+.cx-red{color:#ff454d}
+.cx-blue{color:#87b8ff}
+.cx-yellow{color:#f4ca70}
+.cx-muted{color:#b4bdca}
+.cx-user{color:#fff}
+.cx-input-row{
+ display:flex;
+ align-items:center;
+ gap:15px;
+ direction:ltr;
+ width:100%;
+ margin-top:auto;
+}
+.cx-prompt{
+ color:#ed3d45;
+ font:bold clamp(26px,3vw,43px) monospace;
+}
+#cxCommand{
+ flex:1;
+ width:100%;
+ min-width:0;
+ background:transparent;
+ border:0;
+ outline:none;
+ color:#ed414a;
+ caret-color:#ed414a;
+ font:bold clamp(19px,3.1vw,42px) monospace;
+ direction:ltr;
+}
+#cxCommand::placeholder{color:transparent}
+.cx-execute{
+ border:0;
+ background:#d91e27;
+ color:white;
+ padding:13px 22px;
+ border-radius:10px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ white-space:nowrap;
+}
+.cx-execute:active{transform:scale(.96)}
+.cx-cursor{
+ display:inline-block;
+ width:12px;
+ height:34px;
+ background:#ed3d45;
+ animation:blink 1s steps(2) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+@media(max-width:600px){
+ .cx-terminal{
+  aspect-ratio:unset;
+  min-height:240px;
+  padding:18px 13px;
+  border-radius:0 0 30px 30px;
+ }
+ .cx-input-row{gap:8px}
+ .cx-prompt{font-size:25px}
+ #cxCommand{font-size:17px}
+ .cx-execute{padding:12px 13px;font-size:13px}
+ .cx-output{font-size:13.5px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="cx-terminal">
+
+ <div id="cxOutput" class="cx-output"></div>
+
+ <div class="cx-input-row">
+  <span class="cx-prompt">$</span>
+
+  <input
+   id="cxCommand"
+   type="text"
+   placeholder=" "
+   autocomplete="off"
+   spellcheck="false"
+   aria-label="Enter command"
+  >
+
+  <button class="cx-execute" id="cxExecute">
+   تنفيذ
+  </button>
+ </div>
+
+</div>
+
+<script>
+(() => {
+
+const input = document.getElementById("cxCommand");
+const output = document.getElementById("cxOutput");
+const button = document.getElementById("cxExecute");
+
+const modules = {
+ books:{
+  name:"Digital Library",
+  data:"ملفات الكتب والمراجع الرقمية",
+  sample:"CYBERX1-DIGITAL-BOOK-001"
+ },
+ osint:{
+  name:"OSINT Intelligence",
+  data:"مصادر معلومات تجريبية",
+  sample:"OSINT-SAMPLE-2026"
+ },
+ network:{
+  name:"Network Analyzer",
+  data:"بيانات شبكة افتراضية",
+  sample:"192.0.2.10"
+ },
+ web:{
+  name:"Web Security",
+  data:"بيئة تطبيق ويب تجريبية",
+  sample:"DEMO-WEB-APPLICATION"
+ },
+ vuln:{
+  name:"Vulnerability Scanner",
+  data:"قاعدة بيانات ثغرات تجريبية",
+  sample:"CVE-DEMO-001"
+ },
+ forensics:{
+  name:"Digital Forensics",
+  data:"ملفات تحقيق رقمية تجريبية",
+  sample:"FORENSICS-CASE-001"
+ },
+ password:{
+  name:"Password Auditor",
+  data:"سياسات كلمات مرور افتراضية",
+  sample:"PASSWORD-POLICY-DEMO"
+ },
+ tools:{
+  name:"Cyber Tools",
+  data:"مكتبة أدوات CyberX1",
+  sample:"CX1-TOOLS-CATALOG"
+ },
+ audit:{
+  name:"Security Audit",
+  data:"إعدادات أمنية تجريبية",
+  sample:"AUDIT-REPORT-001"
+ },
+ report:{
+  name:"Report Generator",
+  data:"تقارير تحليل تجريبية",
+  sample:"CX1-REPORT-2026"
+ }
+};
+
+const actions = [
+ "open","search","analyze","inspect","list",
+ "check","compare","export","status","recommend"
+];
+
+const descriptions = {
+ open:"فتح واستعراض العنصر التجريبي",
+ search:"البحث داخل البيانات التجريبية",
+ analyze:"تحليل البيانات الافتراضية",
+ inspect:"فحص تفاصيل العنصر التجريبي",
+ list:"عرض قائمة العناصر",
+ check:"التحقق من الإعدادات التجريبية",
+ compare:"مقارنة البيانات التجريبية",
+ export:"إنشاء نموذج تصدير تجريبي",
+ status:"عرض حالة الوحدة",
+ recommend:"اقتراح موارد مناسبة"
+};
+
+let history=[];
+let historyIndex=0;
+let running=false;
+let commandCount=0;
+
+const totalCommands =
+ Object.keys(modules).length *
+ actions.length * 10;
+
+function line(text,type="cx-green"){
+ const div=document.createElement("div");
+ div.className="cx-line "+type;
+ div.textContent=text;
+ output.appendChild(div);
+ output.scrollTop=output.scrollHeight;
+}
+
+function showOutput(){
+ output.classList.add("show");
+}
+
+function clearOutput(){
+ output.innerHTML="";
+ output.classList.remove("show");
+}
+
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function animateLines(lines){
+ if(running)return;
+
+ running=true;
+ button.disabled=true;
+
+ showOutput();
+
+ for(const item of lines){
+  await wait(250);
+  line(item[0],item[1]||"cx-green");
+ }
+
+ running=false;
+ button.disabled=false;
+ input.focus();
+}
+
+function help(moduleName){
+ showOutput();
+
+ if(moduleName && modules[moduleName]){
+  line("CYBERX1 MODULE: "+moduleName.toUpperCase(),"cx-red");
+  line("Available operations:","cx-blue");
+
+  actions.forEach(action=>{
+   line(
+    "cx1 "+moduleName+
+    " --"+action+
+    " --profile 01"
+   );
+  });
+
+  return;
+ }
+
+ line("CYBERX1 COMMAND CENTER","cx-red");
+ line("Available modules:","cx-blue");
+
+ Object.keys(modules).forEach(name=>{
+  line("cx1 "+name+" --open --profile 01");
+ });
+
+ line("","");
+ line("10 MODULES | 10 ACTIONS | 10 PROFILES","cx-yellow");
+ line("TOTAL: "+totalCommands+" UNIQUE COMMAND COMBINATIONS","cx-green");
+ line("Use: help <module> to explore commands","cx-muted");
+}
+
+function makeResults(module,action,profile){
+
+ const info=modules[module];
+ const id=String(profile).padStart(2,"0");
+
+ const results=[
+  ["[+] CYBERX1 SIMULATION ENGINE","cx-blue"],
+  ["[+] Module: "+info.name,"cx-green"],
+  ["[+] Operation: "+action.toUpperCase(),"cx-green"],
+  ["[+] Profile: "+id,"cx-green"],
+  ["[+] Loading "+info.data+"...","cx-muted"]
+ ];
+
+ const specific={
+  open:[
+   "Demo resource opened successfully",
+   "Resource ID: "+info.sample
+  ],
+  search:[
+   "Search completed in sample database",
+   "Matching demo records: "+(profile+2)
+  ],
+  analyze:[
+   "Analysis engine completed",
+   "Sample data points analyzed: "+(profile*12)
+  ],
+  inspect:[
+   "Inspection completed successfully",
+   "Sample reference: "+info.sample
+  ],
+  list:[
+   "Available sample records:",
+   info.sample,
+   info.sample+"-02",
+   info.sample+"-03"
+  ],
+  check:[
+   "Configuration check completed",
+   "Sample checks passed: "+(profile+3),
+   "External target: NOT CONNECTED"
+  ],
+  compare:[
+   "Comparison completed",
+   "Demo dataset A compared with dataset B",
+   "Differences recorded: "+profile
+  ],
+  export:[
+   "Demo export prepared",
+   "Output: CYBERX1-DEMO-"+id+".txt"
+  ],
+  status:[
+   "Module status: ONLINE",
+   "Simulation status: READY",
+   "External connections: DISABLED"
+  ],
+  recommend:[
+   "Recommended learning resources:",
+   "Cybersecurity Fundamentals",
+   "Practical Security Analysis",
+   "Advanced Cybersecurity Lab"
+  ]
+ };
+
+ specific[action].forEach(text=>{
+  results.push(["[RESULT] "+text,"cx-green"]);
+ });
+
+ results.push(["[+] Operation completed","cx-blue"]);
+ results.push(["[i] Educational simulation only","cx-yellow"]);
+
+ return results;
+}
+
+async function execute(){
+
+ if(running)return;
+
+ const value=input.value.trim();
+ if(!value)return;
+
+ showOutput();
+
+ line("$ "+value,"cx-user");
+
+ history.push(value);
+ historyIndex=history.length;
+ input.value="";
+
+ const parts=value.toLowerCase().split(/\s+/);
+
+ if(parts[0]==="clear"){
+  clearOutput();
+  return;
+ }
+
+ if(parts[0]==="help"){
+  help(parts[1]);
+  return;
+ }
+
+ if(parts[0]==="catalog"){
+  line("TOTAL AVAILABLE COMMAND COMBINATIONS: "+totalCommands,"cx-green");
+  line("10 modules × 10 actions × 10 profiles","cx-blue");
+  return;
+ }
+
+ if(parts[0]==="history"){
+  if(!history.length){
+   line("No commands recorded","cx-muted");
+  }else{
+   history.forEach((item,i)=>{
+    line((i+1)+". "+item,"cx-green");
+   });
+  }
+  return;
+ }
+
+ if(parts[0]!=="cx1"){
+  line("Command not recognized","cx-red");
+  line("Type help to see available commands","cx-yellow");
+  return;
+ }
+
+ const module=parts[1];
+ const actionPart=parts.find(x=>x.startsWith("--") && x!=="--profile");
+ const profileIndex=parts.indexOf("--profile");
+ const profile=profileIndex>=0
+  ?Number(parts[profileIndex+1])
+  :1;
+
+ const action=actionPart?.replace("--","");
+
+ if(!modules[module]){
+  line("Unknown module: "+(module||"none"),"cx-red");
+  line("Type help to view all modules","cx-yellow");
+  return;
+ }
+
+ if(!actions.includes(action)){
+  line("Unknown operation","cx-red");
+  line("Type help "+module+" to view available operations","cx-yellow");
+  return;
+ }
+
+ if(!Number.isInteger(profile)||profile<1||profile>10){
+  line("Invalid profile. Use a number from 01 to 10","cx-red");
+  return;
+ }
+
+ commandCount++;
+
+ await animateLines(makeResults(module,action,profile));
+}
+
+button.addEventListener("click",execute);
+
+input.addEventListener("keydown",e=>{
+
+ if(e.key==="Enter"){
+  execute();
+ }
+
+ if(e.key==="ArrowUp"){
+  e.preventDefault();
+  if(historyIndex>0){
+   historyIndex--;
+   input.value=history[historyIndex];
+  }
+ }
+
+ if(e.key==="ArrowDown"){
+  e.preventDefault();
+  if(historyIndex<history.length-1){
+   historyIndex++;
+   input.value=history[historyIndex];
+  }else{
+   historyIndex=history.length;
+   input.value="";
+  }
+ }
+
+});
+
+})();
+</script>
+
+</body>
+</html>
